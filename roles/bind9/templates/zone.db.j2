@@ -15,5 +15,5 @@ $ORIGIN {{ item.name }}.
 {% endfor %}
 
 {% for record in item.records | default([]) %}
-{{ record.name | ljust(24) }} {% if record.ttl is defined %}{{ record.ttl }} {% endif %}IN  {{ record.type | upper | ljust(6) }} {{ record.value }}
+{{ record.name }} {% if record.ttl is defined %}{{ record.ttl }} {% endif %}IN {{ record.type | upper }} {{ record.value }}
 {% endfor %}
