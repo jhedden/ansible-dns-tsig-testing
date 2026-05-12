@@ -1,0 +1,51 @@
+// Managed by Ansible — do not edit manually
+options {
+    directory "/var/cache/bind";
+
+    listen-on {
+{% for addr in bind9_listen_on %}
+        {{ addr }};
+{% endfor %}
+    };
+
+    listen-on-v6 {
+{% for addr in bind9_listen_on_v6 %}
+        {{ addr }};
+{% endfor %}
+    };
+
+    allow-query {
+{% for acl in bind9_allow_query %}
+        {{ acl }};
+{% endfor %}
+    };
+
+    // Allow transfers only to hosts presenting a valid TSIG key (configured per-zone
+    // in named.conf.local). Explicit IPs here are a secondary fallback.
+    allow-transfer {
+{% for key in _bind9_resolved_keys | default(bind9_tsig_keys) %}
+        key "{{ key.name }}";
+{% endfor %}
+{% for ip in bind9_allow_transfer_ips %}
+        {{ ip }};
+{% endfor %}
+{% if (_bind9_resolved_keys | default(bind9_tsig_keys)) | length == 0 and bind9_allow_transfer_ips | length == 0 %}
+        none;
+{% endif %}
+    };
+
+{% if bind9_forwarders | length > 0 %}
+    forwarders {
+{% for fwd in bind9_forwarders %}
+        {{ fwd }};
+{% endfor %}
+    };
+    recursion yes;
+{% else %}
+    recursion no;
+{% endif %}
+
+    dnssec-validation auto;
+
+    auth-nxdomain no;
+};

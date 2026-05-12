@@ -1,0 +1,19 @@
+; Managed by Ansible — do not edit manually
+; Zone: {{ item.name }}
+$TTL {{ item.ttl | default(3600) }}
+$ORIGIN {{ item.name }}.
+
+@   IN  SOA {{ item.soa.ns }} {{ item.soa.email | replace('@', '.') }} (
+            {{ item.soa.serial | default(ansible_date_time.epoch) }}  ; serial
+            {{ item.soa.refresh | default(3600) }}                    ; refresh
+            {{ item.soa.retry | default(900) }}                       ; retry
+            {{ item.soa.expire | default(604800) }}                   ; expire
+            {{ item.soa.minimum | default(300) }} )                   ; negative TTL
+
+{% for ns in item.nameservers | default([]) %}
+@   IN  NS  {{ ns }}
+{% endfor %}
+
+{% for record in item.records | default([]) %}
+{{ record.name | ljust(24) }} {% if record.ttl is defined %}{{ record.ttl }} {% endif %}IN  {{ record.type | upper | ljust(6) }} {{ record.value }}
+{% endfor %}

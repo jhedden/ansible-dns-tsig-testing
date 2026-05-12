@@ -1,0 +1,65 @@
+---
+- name: Ensure zone directory exists
+  ansible.builtin.file:
+    path: "{{ bind9_zone_dir }}"
+    state: directory
+    owner: bind
+    group: bind
+    mode: "0750"
+
+# Auto-generate any TSIG keys that have no secret defined.
+# tsig-keygen output format:
+#   key "name" { algorithm hmac-sha256; secret "base64=="; };
+- name: Generate missing TSIG secrets
+  ansible.builtin.command:
+    cmd: "tsig-keygen -a {{ item.algorithm | default('hmac-sha256') }} {{ item.name }}"
+  register: _tsig_gen
+  loop: "{{ bind9_tsig_keys }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.secret | default('') == ''
+  changed_when: false
+
+- name: Build resolved TSIG key list
+  ansible.builtin.set_fact:
+    _bind9_resolved_keys: >-
+      {{
+        bind9_tsig_keys | map('combine',
+          dict(
+            [[ item.item.name,
+               {'secret': item.stdout
+                           | regex_search('secret\s+"([^"]+)"', '\1')
+                           | first} ]]
+          )
+        ) if item.stdout is defined else bind9_tsig_keys
+      }}
+  loop: "{{ _tsig_gen.results }}"
+  loop_control:
+    label: "{{ item.item.name }}"
+  when: _tsig_gen.results is defined
+
+# Fall back to the original list when no keys needed auto-generation.
+- name: Use supplied TSIG keys as-is
+  ansible.builtin.set_fact:
+    _bind9_resolved_keys: "{{ bind9_tsig_keys }}"
+  when: _tsig_gen is skip or _tsig_gen.results | default([]) | length == 0
+
+- name: Deploy named.conf.options
+  ansible.builtin.template:
+    src: named.conf.options.j2
+    dest: /etc/bind/named.conf.options
+    owner: root
+    group: bind
+    mode: "0644"
+    validate: named-checkconf %s
+  notify: reload bind9
+
+- name: Deploy named.conf.local
+  ansible.builtin.template:
+    src: named.conf.local.j2
+    dest: /etc/bind/named.conf.local
+    owner: root
+    group: bind
+    mode: "0640"
+    validate: named-checkconf %s
+  notify: reload bind9

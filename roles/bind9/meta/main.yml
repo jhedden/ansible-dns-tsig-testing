@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  role_name: bind9
+  author: uncommx
+  description: Install and configure BIND9 as a primary authoritative DNS server with TSIG zone transfer auth
+  license: MIT
+  min_ansible_version: "2.12"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+  galaxy_tags:
+    - dns
+    - bind9
+    - networking
+
+dependencies: []

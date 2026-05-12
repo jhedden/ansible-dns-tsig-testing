@@ -1,0 +1,30 @@
+// Managed by Ansible — do not edit manually
+
+{% for key in _bind9_resolved_keys | default(bind9_tsig_keys) %}
+key "{{ key.name }}" {
+    algorithm {{ key.algorithm | default('hmac-sha256') }};
+    secret "{{ key.secret }}";
+};
+
+{% endfor %}
+{% for zone in bind9_zones %}
+zone "{{ zone.name }}" {
+    type primary;
+    file "{{ bind9_zone_dir }}/db.{{ zone.name }}";
+    allow-transfer {
+{% if (_bind9_resolved_keys | default(bind9_tsig_keys)) | length > 0 %}
+{% for key in _bind9_resolved_keys | default(bind9_tsig_keys) %}
+        key "{{ key.name }}";
+{% endfor %}
+{% endif %}
+{% for ip in bind9_allow_transfer_ips %}
+        {{ ip }};
+{% endfor %}
+{% if (_bind9_resolved_keys | default(bind9_tsig_keys)) | length == 0 and bind9_allow_transfer_ips | length == 0 %}
+        none;
+{% endif %}
+    };
+    notify yes;
+};
+
+{% endfor %}

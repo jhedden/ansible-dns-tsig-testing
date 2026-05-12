@@ -1,0 +1,40 @@
+---
+bind9_listen_on:
+  - any
+bind9_listen_on_v6:
+  - any
+bind9_allow_query:
+  - any
+bind9_forwarders: []
+bind9_zone_dir: /etc/bind/zones
+
+# bind9_zones:
+#   - name: example.com
+#     ttl: 3600
+#     soa:
+#       ns: ns1.example.com.
+#       email: hostmaster.example.com.
+#       serial: 2024010101
+#       refresh: 3600
+#       retry: 900
+#       expire: 604800
+#       minimum: 300
+#     nameservers:
+#       - ns1.example.com.
+#     records:
+#       - name: "@"
+#         type: A
+#         value: 192.0.2.1
+#       - name: ns1
+#         type: A
+#         value: 192.0.2.1
+bind9_zones: []
+
+# bind9_tsig_keys:
+#   - name: transfer-key
+#     algorithm: hmac-sha256
+#     secret: ""   # base64 secret; leave empty to auto-generate via tsig-keygen
+bind9_tsig_keys: []
+
+# IPs allowed to transfer zones without a TSIG key (rare — prefer TSIG-only)
+bind9_allow_transfer_ips: []

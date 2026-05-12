@@ -1,0 +1,13 @@
+---
+- name: Deploy zone files from templates
+  ansible.builtin.template:
+    src: zone.db.j2
+    dest: "{{ bind9_zone_dir }}/db.{{ item.name }}"
+    owner: bind
+    group: bind
+    mode: "0640"
+    validate: named-checkzone {{ item.name }} %s
+  loop: "{{ bind9_zones }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: reload bind9

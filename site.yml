@@ -1,0 +1,5 @@
+---
+- hosts: dns_servers
+  become: true
+  roles:
+    - bind9

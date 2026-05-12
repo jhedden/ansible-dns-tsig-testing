@@ -1,0 +1,10 @@
+---
+- name: reload bind9
+  ansible.builtin.service:
+    name: named
+    state: reloaded
+
+- name: restart bind9
+  ansible.builtin.service:
+    name: named
+    state: restarted

@@ -1,0 +1,12 @@
+---
+- name: Install BIND9
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure BIND9
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Deploy zone files
+  ansible.builtin.import_tasks: zones.yml
+
+- name: Ensure BIND9 service
+  ansible.builtin.import_tasks: service.yml

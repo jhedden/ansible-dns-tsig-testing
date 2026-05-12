@@ -1,0 +1,10 @@
+---
+- name: Install BIND9 packages
+  ansible.builtin.apt:
+    name:
+      - bind9
+      - bind9utils
+      - bind9-doc
+      - dnsutils
+    state: present
+    update_cache: true
